@@ -218,23 +218,23 @@ export default function Categories() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {categorySummary.map((cat) => (
               <div key={cat.id} className="bg-gray-50 dark:bg-gray-700 rounded-lg p-6 border border-gray-200 dark:border-gray-600 hover:shadow-md dark:hover:shadow-lg transition-shadow duration-200">
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">{cat.name}</h3>
-                  <div className="flex items-center gap-2">
-                    <div className="w-10 h-10 bg-indigo-100 dark:bg-indigo-900/20 rounded-lg flex items-center justify-center">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                  <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 break-words min-w-0 flex-1">{cat.name}</h3>
+                  <div className="flex items-center gap-2 flex-shrink-0">
+                    <div className="hidden sm:flex w-10 h-10 bg-indigo-100 dark:bg-indigo-900/20 rounded-lg items-center justify-center">
                       <span className="text-sm">🏷️</span>
                     </div>
                     {editingCategoryId !== cat.id && (
                       <>
                         <button
                           onClick={() => handleEditCategoryStart(cat)}
-                          className="px-3 py-1 text-sm bg-yellow-500 hover:bg-yellow-600 text-white rounded-lg transition-colors"
+                          className="px-3 py-1.5 text-sm bg-yellow-500 hover:bg-yellow-600 text-white rounded-lg transition-colors"
                         >
                           Edit
                         </button>
                         <button
                           onClick={() => handleRemoveCategory(cat.id)}
-                          className="px-3 py-1 text-sm bg-red-500 hover:bg-red-600 text-white rounded-lg transition-colors"
+                          className="px-3 py-1.5 text-sm bg-red-500 hover:bg-red-600 text-white rounded-lg transition-colors"
                         >
                           Remove
                         </button>

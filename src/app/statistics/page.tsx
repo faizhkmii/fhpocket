@@ -294,17 +294,19 @@ function CategoryBars({ data }: { data: CategoryPoint[] }) {
   return (
     <div className="space-y-3">
       {data.map((d) => (
-        <div key={d.name} className="flex items-center gap-3">
-          <span className="w-28 text-sm text-gray-700 dark:text-gray-300 truncate">{d.name}</span>
-          <div className="flex-1 h-4 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden">
+        <div key={d.name} className="space-y-1.5">
+          <div className="flex items-baseline justify-between gap-2 text-sm">
+            <span className="text-gray-700 dark:text-gray-300 truncate min-w-0">{d.name}</span>
+            <span className="font-semibold text-gray-900 dark:text-gray-100 whitespace-nowrap">
+              JPY {d.jpy.toLocaleString()}
+            </span>
+          </div>
+          <div className="h-3 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden">
             <div
               className="h-full bg-purple-500 dark:bg-purple-400 rounded-full transition-all"
               style={{ width: `${(d.jpy / max) * 100}%` }}
             />
           </div>
-          <span className="w-32 text-right text-sm font-semibold text-gray-900 dark:text-gray-100 whitespace-nowrap">
-            JPY {d.jpy.toLocaleString()}
-          </span>
         </div>
       ))}
     </div>
@@ -543,9 +545,9 @@ export default function Statistics() {
                         const currency = getEnteredCurrency(exp);
                         return (
                           <div key={exp.id} className="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg border border-gray-200 dark:border-gray-600">
-                            <div className="flex items-start justify-between gap-4">
+                            <div className="flex items-start justify-between gap-2 sm:gap-4">
                               <div className="flex items-start min-w-0 flex-1">
-                                <div className="w-10 h-10 bg-red-100 dark:bg-red-900/20 rounded-lg flex items-center justify-center mr-4 shrink-0">
+                                <div className="w-9 h-9 sm:w-10 sm:h-10 bg-red-100 dark:bg-red-900/20 rounded-lg flex items-center justify-center mr-3 sm:mr-4 shrink-0">
                                   <span className="text-red-600 dark:text-red-400 text-sm">💸</span>
                                 </div>
                                 <div className="min-w-0">

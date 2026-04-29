@@ -181,63 +181,63 @@ export default function Wallet() {
 
         {/* Summary Cards */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 mb-8">
-          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-5 hover:shadow-md dark:hover:shadow-lg transition-shadow duration-200">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs uppercase tracking-[0.24em] font-semibold text-gray-500 dark:text-gray-400">Cash RM</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-gray-100">RM {cashMyrTotal.toFixed(2)}</p>
+          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-4 sm:p-5 hover:shadow-md dark:hover:shadow-lg transition-shadow duration-200">
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-[10px] sm:text-xs uppercase tracking-[0.18em] sm:tracking-[0.24em] font-semibold text-gray-500 dark:text-gray-400 truncate">Cash RM</p>
+                <p className="text-lg sm:text-2xl font-bold text-gray-900 dark:text-gray-100 break-words">RM {cashMyrTotal.toFixed(2)}</p>
               </div>
-              <div className="w-11 h-11 bg-emerald-100 dark:bg-emerald-900/20 rounded-xl flex items-center justify-center">
+              <div className="w-9 h-9 sm:w-11 sm:h-11 shrink-0 bg-emerald-100 dark:bg-emerald-900/20 rounded-xl flex items-center justify-center">
                 <span className="text-xl">💵</span>
               </div>
             </div>
           </div>
 
-          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-5 hover:shadow-md dark:hover:shadow-lg transition-shadow duration-200">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs uppercase tracking-[0.24em] font-semibold text-gray-500 dark:text-gray-400">Cash Yen</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-gray-100">JPY {Math.round(cashYenTotal).toLocaleString()}</p>
+          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-4 sm:p-5 hover:shadow-md dark:hover:shadow-lg transition-shadow duration-200">
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-[10px] sm:text-xs uppercase tracking-[0.18em] sm:tracking-[0.24em] font-semibold text-gray-500 dark:text-gray-400 truncate">Cash Yen</p>
+                <p className="text-lg sm:text-2xl font-bold text-gray-900 dark:text-gray-100 break-words">JPY {Math.round(cashYenTotal).toLocaleString()}</p>
               </div>
-              <div className="w-11 h-11 bg-amber-100 dark:bg-amber-900/20 rounded-xl flex items-center justify-center">
+              <div className="w-9 h-9 sm:w-11 sm:h-11 shrink-0 bg-amber-100 dark:bg-amber-900/20 rounded-xl flex items-center justify-center">
                 <span className="text-xl">💴</span>
               </div>
             </div>
           </div>
 
-          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-5 hover:shadow-md dark:hover:shadow-lg transition-shadow duration-200">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs uppercase tracking-[0.24em] font-semibold text-gray-500 dark:text-gray-400">Online RM</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-gray-100">RM {onlineRmTotal.toFixed(2)}</p>
-                <p className="text-[10px] uppercase tracking-wider text-gray-400 dark:text-gray-500 mt-1">Maybank + RHB&nbsp;(RM)</p>
+          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-4 sm:p-5 hover:shadow-md dark:hover:shadow-lg transition-shadow duration-200">
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-[10px] sm:text-xs uppercase tracking-[0.18em] sm:tracking-[0.24em] font-semibold text-gray-500 dark:text-gray-400 truncate">Online RM</p>
+                <p className="text-lg sm:text-2xl font-bold text-gray-900 dark:text-gray-100 break-words">RM {onlineRmTotal.toFixed(2)}</p>
+                <p className="text-[10px] uppercase tracking-wider text-gray-400 dark:text-gray-500 mt-1 truncate">Maybank + RHB&nbsp;(RM)</p>
               </div>
-              <div className="w-11 h-11 bg-green-100 dark:bg-green-900/20 rounded-xl flex items-center justify-center">
+              <div className="w-9 h-9 sm:w-11 sm:h-11 shrink-0 bg-green-100 dark:bg-green-900/20 rounded-xl flex items-center justify-center">
                 <span className="text-xl">🏦</span>
               </div>
             </div>
           </div>
 
-          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-5 hover:shadow-md dark:hover:shadow-lg transition-shadow duration-200">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs uppercase tracking-[0.24em] font-semibold text-gray-500 dark:text-gray-400">Online Yen</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-gray-100">JPY {Math.round(onlineYenTotal).toLocaleString()}</p>
-                <p className="text-[10px] uppercase tracking-wider text-gray-400 dark:text-gray-500 mt-1">RHB&nbsp;(JPY)</p>
+          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-4 sm:p-5 hover:shadow-md dark:hover:shadow-lg transition-shadow duration-200">
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-[10px] sm:text-xs uppercase tracking-[0.18em] sm:tracking-[0.24em] font-semibold text-gray-500 dark:text-gray-400 truncate">Online Yen</p>
+                <p className="text-lg sm:text-2xl font-bold text-gray-900 dark:text-gray-100 break-words">JPY {Math.round(onlineYenTotal).toLocaleString()}</p>
+                <p className="text-[10px] uppercase tracking-wider text-gray-400 dark:text-gray-500 mt-1 truncate">RHB&nbsp;(JPY)</p>
               </div>
-              <div className="w-11 h-11 bg-rose-100 dark:bg-rose-900/20 rounded-xl flex items-center justify-center">
+              <div className="w-9 h-9 sm:w-11 sm:h-11 shrink-0 bg-rose-100 dark:bg-rose-900/20 rounded-xl flex items-center justify-center">
                 <span className="text-xl">🏦</span>
               </div>
             </div>
           </div>
 
-          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-5 hover:shadow-md dark:hover:shadow-lg transition-shadow duration-200">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs uppercase tracking-[0.24em] font-semibold text-gray-500 dark:text-gray-400">Credit Card Limit</p>
-                <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">RM {totalCreditLimit.toFixed(2)}</p>
+          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-4 sm:p-5 hover:shadow-md dark:hover:shadow-lg transition-shadow duration-200">
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-[10px] sm:text-xs uppercase tracking-[0.18em] sm:tracking-[0.24em] font-semibold text-gray-500 dark:text-gray-400 truncate">Credit Card Limit</p>
+                <p className="text-lg sm:text-2xl font-bold text-blue-600 dark:text-blue-400 break-words">RM {totalCreditLimit.toFixed(2)}</p>
               </div>
-              <div className="w-11 h-11 bg-blue-100 dark:bg-blue-900/20 rounded-xl flex items-center justify-center">
+              <div className="w-9 h-9 sm:w-11 sm:h-11 shrink-0 bg-blue-100 dark:bg-blue-900/20 rounded-xl flex items-center justify-center">
                 <span className="text-xl">💳</span>
               </div>
             </div>
@@ -252,7 +252,7 @@ export default function Wallet() {
             setTransferAmount('');
             setShowTransferModal(true);
           }}
-          className="mb-6 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-colors duration-200 flex items-center gap-2"
+          className="mb-6 w-full sm:w-auto px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-colors duration-200 flex items-center justify-center gap-2"
         >
           <span>🔄</span>
           Transfer Money
