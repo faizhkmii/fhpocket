@@ -136,7 +136,10 @@ export default function Home() {
         </div>
 
         {/* Currency Converter */}
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 mb-8">
+        <div
+          id="converter"
+          className="scroll-mt-24 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 mb-8"
+        >
           <div className="flex items-center mb-4">
             <div className="w-8 h-8 bg-indigo-100 dark:bg-indigo-900/20 rounded-lg flex items-center justify-center mr-3">
               <span className="text-lg">💱</span>
