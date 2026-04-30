@@ -1,7 +1,9 @@
 export interface Category {
   id: string;
   name: string;
-  balance: number;
+  balance: number; // MYR-equivalent captured when the budget was set
+  budgetAmount?: number; // amount in `budgetCurrency` as the user set it
+  budgetCurrency?: 'MYR' | 'JPY';
 }
 
 export interface Expense {

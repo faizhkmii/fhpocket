@@ -9,28 +9,38 @@ const STORAGE_KEYS = {
   transactions: 'transactions',
 };
 
-const DEFAULT_CATEGORIES: Category[] = [
-  {
-    id: 'shopping',
-    name: 'Shopping',
-    balance: convertJPYtoMYRSync(75000),
-  },
-  {
-    id: 'buffer',
-    name: 'Buffer',
-    balance: convertJPYtoMYRSync(30000),
-  },
-  {
-    id: 'daily-living',
-    name: 'Daily living',
-    balance: convertJPYtoMYRSync(90000),
-  },
-  {
-    id: 'souvenir',
-    name: 'Souvenir',
-    balance: convertJPYtoMYRSync(20000),
-  },
-];
+type StorageKey = keyof typeof STORAGE_KEYS;
+
+const STORAGE_CHANGE_EVENT = 'fhpocket-storage-change';
+
+const notifyStorageChange = (key: StorageKey): void => {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new CustomEvent(STORAGE_CHANGE_EVENT, { detail: { key } }));
+};
+
+export const subscribeToStorage = (
+  key: StorageKey,
+  callback: () => void,
+): (() => void) => {
+  if (typeof window === 'undefined') return () => {};
+
+  const handleLocalChange = (event: Event) => {
+    const changedKey = (event as CustomEvent<{ key?: StorageKey }>).detail?.key;
+    if (changedKey === key) callback();
+  };
+
+  const handleBrowserStorage = (event: StorageEvent) => {
+    if (event.key === STORAGE_KEYS[key]) callback();
+  };
+
+  window.addEventListener(STORAGE_CHANGE_EVENT, handleLocalChange);
+  window.addEventListener('storage', handleBrowserStorage);
+
+  return () => {
+    window.removeEventListener(STORAGE_CHANGE_EVENT, handleLocalChange);
+    window.removeEventListener('storage', handleBrowserStorage);
+  };
+};
 
 const DEFAULT_WALLET: WalletAccount[] = [
   {
@@ -80,19 +90,46 @@ const DEFAULT_WALLET: WalletAccount[] = [
   },
 ];
 
-export const getCategories = (): Category[] => {
-  if (typeof window === 'undefined') return DEFAULT_CATEGORIES;
+const normalizeCategories = (categories: Category[]): Category[] =>
+  categories.map((category) => {
+    if (
+      typeof category.budgetAmount === 'number' &&
+      category.budgetCurrency
+    ) {
+      return category;
+    }
+
+    return {
+      ...category,
+      budgetAmount: convertMYRtoJPYSync(category.balance),
+      budgetCurrency: 'JPY' as const,
+    };
+  });
+
+export const getCategoriesSnapshot = (): string => {
+  if (typeof window === 'undefined') return '[]';
+
   const data = localStorage.getItem(STORAGE_KEYS.categories);
-  if (data) {
-    return JSON.parse(data);
+  if (!data) return '[]';
+
+  const categories: Category[] = JSON.parse(data);
+  const normalized = normalizeCategories(categories);
+  const normalizedData = JSON.stringify(normalized);
+
+  if (normalizedData !== data) {
+    localStorage.setItem(STORAGE_KEYS.categories, normalizedData);
   }
 
-  localStorage.setItem(STORAGE_KEYS.categories, JSON.stringify(DEFAULT_CATEGORIES));
-  return DEFAULT_CATEGORIES;
+  return normalizedData;
+};
+
+export const getCategories = (): Category[] => {
+  return JSON.parse(getCategoriesSnapshot());
 };
 
 export const setCategories = (categories: Category[]) => {
   localStorage.setItem(STORAGE_KEYS.categories, JSON.stringify(categories));
+  notifyStorageChange('categories');
 };
 
 export const deleteCategory = (categoryId: string): void => {
@@ -110,8 +147,14 @@ export const getExpenses = (): Expense[] => {
   return data ? JSON.parse(data) : [];
 };
 
+export const getExpensesSnapshot = (): string => {
+  if (typeof window === 'undefined') return '[]';
+  return localStorage.getItem(STORAGE_KEYS.expenses) ?? '[]';
+};
+
 export const setExpenses = (expenses: Expense[]) => {
   localStorage.setItem(STORAGE_KEYS.expenses, JSON.stringify(expenses));
+  notifyStorageChange('expenses');
 };
 
 export const getChecklist = (): ChecklistItem[] => {

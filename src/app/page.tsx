@@ -1,19 +1,21 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { getCategories, getExpenses, getTransactionsByCategory } from '@/utils/storage';
-import { Category, Expense } from '@/types';
+import { getTransactionsByCategory } from '@/utils/storage';
 import { convertJPYtoMYRSync, convertMYRtoJPYSync, fetchExchangeRates } from '@/utils/currency';
+import { getBudgetTotals, getCategoryBudgetSummaries } from '@/utils/budget';
+import { useCategories, useExpenses } from '@/utils/storageHooks';
 
 export default function Home() {
-  const [categories] = useState<Category[]>(getCategories());
-  const [expenses] = useState<Expense[]>(getExpenses());
+  const categories = useCategories();
+  const expenses = useExpenses();
   const [converterAmount, setConverterAmount] = useState('');
   const [converterFrom, setConverterFrom] = useState<'MYR' | 'JPY'>('JPY');
   const [convertedAmount, setConvertedAmount] = useState(0);
   const [isLoadingRates, setIsLoadingRates] = useState(false);
   const [dashboardCurrency, setDashboardCurrency] = useState<'RM' | 'JPY'>('JPY');
   const [expandedCategory, setExpandedCategory] = useState<string | null>(null);
+  const displayCurrency = dashboardCurrency === 'JPY' ? 'JPY' : 'MYR';
 
   useEffect(() => {
     // Fetch latest rates on component mount
@@ -47,19 +49,9 @@ export default function Home() {
     updateConversion();
   }, [converterAmount, converterFrom]);
 
-  const totalBudget = categories.reduce((sum, cat) => sum + cat.balance, 0);
-  const totalSpent = expenses.reduce((sum, exp) => sum + exp.amount, 0);
-  const remaining = totalBudget - totalSpent;
   const currencyLabel = dashboardCurrency === 'JPY' ? 'JPY' : 'RM';
-  const convertForDisplay = (value: number) =>
-    dashboardCurrency === 'JPY' ? convertMYRtoJPYSync(value) : value;
-
-  const categorySummary = categories.map((cat) => {
-    const spent = expenses
-      .filter((exp) => exp.categoryId === cat.id)
-      .reduce((sum, exp) => sum + exp.amount, 0);
-    return { ...cat, spent, remaining: cat.balance - spent };
-  });
+  const categorySummary = getCategoryBudgetSummaries(categories, expenses, displayCurrency);
+  const { totalBudget, totalSpent, remaining } = getBudgetTotals(categorySummary);
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
@@ -97,7 +89,7 @@ export default function Home() {
               <div>
                 <p className="text-xs uppercase tracking-[0.24em] font-semibold text-gray-500 dark:text-gray-400">Total Budget</p>
                 <p className="text-2xl font-bold text-gray-900 dark:text-gray-100">
-                  {currencyLabel} {convertForDisplay(totalBudget).toFixed(2)}
+                  {currencyLabel} {totalBudget.toFixed(2)}
                 </p>
               </div>
               <div className="w-11 h-11 bg-blue-100 dark:bg-blue-900/20 rounded-xl flex items-center justify-center">
@@ -111,7 +103,7 @@ export default function Home() {
               <div>
                 <p className="text-xs uppercase tracking-[0.24em] font-semibold text-gray-500 dark:text-gray-400">Total Spent</p>
                 <p className="text-2xl font-bold text-red-600 dark:text-red-400">
-                  {currencyLabel} {convertForDisplay(totalSpent).toFixed(2)}
+                  {currencyLabel} {totalSpent.toFixed(2)}
                 </p>
               </div>
               <div className="w-11 h-11 bg-red-100 dark:bg-red-900/20 rounded-xl flex items-center justify-center">
@@ -125,7 +117,7 @@ export default function Home() {
               <div>
                 <p className="text-xs uppercase tracking-[0.24em] font-semibold text-gray-500 dark:text-gray-400">Remaining</p>
                 <p className="text-2xl font-bold text-green-600 dark:text-green-400">
-                  {currencyLabel} {convertForDisplay(remaining).toFixed(2)}
+                  {currencyLabel} {remaining.toFixed(2)}
                 </p>
               </div>
               <div className="w-11 h-11 bg-green-100 dark:bg-green-900/20 rounded-xl flex items-center justify-center">
@@ -216,16 +208,16 @@ export default function Home() {
                   <div className="space-y-2">
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-600 dark:text-gray-400">Budget:</span>
-                      <span className="font-medium text-green-600 dark:text-green-400">{currencyLabel} {convertForDisplay(cat.balance).toFixed(2)}</span>
+                      <span className="font-medium text-green-600 dark:text-green-400">{currencyLabel} {cat.budget.toFixed(2)}</span>
                     </div>
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-600 dark:text-gray-400">Spent:</span>
-                      <span className="font-medium text-red-600 dark:text-red-400">{currencyLabel} {convertForDisplay(cat.spent).toFixed(2)}</span>
+                      <span className="font-medium text-red-600 dark:text-red-400">{currencyLabel} {cat.spent.toFixed(2)}</span>
                     </div>
                     <div className="flex justify-between text-sm font-medium">
                       <span className="text-gray-600 dark:text-gray-400">Remaining:</span>
                       <span className={cat.remaining >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}>
-                        {currencyLabel} {convertForDisplay(cat.remaining).toFixed(2)}
+                        {currencyLabel} {cat.remaining.toFixed(2)}
                       </span>
                     </div>
                   </div>

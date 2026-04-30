@@ -1,12 +1,20 @@
 'use client';
 
 import { useState } from 'react';
-import { deleteCategory, getCategories, setCategories, getExpenses } from '@/utils/storage';
+import { deleteCategory, setCategories } from '@/utils/storage';
 import { Category } from '@/types';
-import { convertJPYtoMYRSync, convertMYRtoJPYSync } from '@/utils/currency';
+import { convertJPYtoMYRSync } from '@/utils/currency';
+import { useCategories, useExpenses } from '@/utils/storageHooks';
+import {
+  convertAmount,
+  getCategoryBudgetAmount,
+  getCategoryBudgetCurrency,
+  getCategoryBudgetSummaries,
+} from '@/utils/budget';
 
 export default function Categories() {
-  const [categories, setCategoriesState] = useState<Category[]>(getCategories());
+  const categories = useCategories();
+  const expenses = useExpenses();
   const [showAddCategory, setShowAddCategory] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState('');
   const [editingCategoryId, setEditingCategoryId] = useState<string | null>(null);
@@ -18,8 +26,6 @@ export default function Categories() {
   const [displayCurrency, setDisplayCurrency] = useState<'MYR' | 'JPY'>('JPY');
 
   const currencyLabel = displayCurrency === 'JPY' ? 'JPY' : 'RM';
-  const toDisplay = (myr: number) =>
-    displayCurrency === 'JPY' ? convertMYRtoJPYSync(myr) : myr;
 
   const handleAddCategory = () => {
     if (!newCategoryName.trim()) return;
@@ -27,9 +33,10 @@ export default function Categories() {
       id: Date.now().toString(),
       name: newCategoryName,
       balance: 0,
+      budgetAmount: 0,
+      budgetCurrency: 'JPY',
     };
     const updated = [...categories, newCategory];
-    setCategoriesState(updated);
     setCategories(updated);
     setNewCategoryName('');
     setShowAddCategory(false);
@@ -40,11 +47,14 @@ export default function Categories() {
     const entered = parseFloat(addMoneyAmount);
     const myrAmount = addMoneyCurrency === 'JPY' ? convertJPYtoMYRSync(entered) : entered;
     const updated = categories.map((cat) =>
-      cat.id === addMoneyCategoryId
-        ? { ...cat, balance: cat.balance + myrAmount }
-        : cat
+      {
+        if (cat.id !== addMoneyCategoryId) return cat;
+
+        const budgetCurrency = getCategoryBudgetCurrency(cat);
+        const budgetAmount = getCategoryBudgetAmount(cat) + convertAmount(entered, addMoneyCurrency, budgetCurrency);
+        return { ...cat, balance: cat.balance + myrAmount, budgetAmount, budgetCurrency };
+      }
     );
-    setCategoriesState(updated);
     setCategories(updated);
     setAddMoneyCategoryId('');
     setAddMoneyAmount('');
@@ -52,8 +62,10 @@ export default function Categories() {
 
   const handleEditCategoryStart = (cat: Category) => {
     setEditingCategoryId(cat.id);
-    setEditBalance(convertMYRtoJPYSync(cat.balance).toFixed(0));
-    setEditCurrency('JPY');
+    const budgetCurrency = getCategoryBudgetCurrency(cat);
+    const budgetAmount = getCategoryBudgetAmount(cat);
+    setEditBalance(budgetCurrency === 'JPY' ? budgetAmount.toFixed(0) : budgetAmount.toFixed(2));
+    setEditCurrency(budgetCurrency);
   };
 
   const handleEditCategorySave = () => {
@@ -62,10 +74,9 @@ export default function Categories() {
     const myrAmount = editCurrency === 'JPY' ? convertJPYtoMYRSync(entered) : entered;
     const updated = categories.map((cat) =>
       cat.id === editingCategoryId
-        ? { ...cat, balance: myrAmount }
+        ? { ...cat, balance: myrAmount, budgetAmount: entered, budgetCurrency: editCurrency }
         : cat
     );
-    setCategoriesState(updated);
     setCategories(updated);
     setEditingCategoryId(null);
     setEditBalance('');
@@ -78,22 +89,16 @@ export default function Categories() {
   };
 
   const handleRemoveCategory = (catId: string) => {
-    const linkedCount = getExpenses().filter((e) => e.categoryId === catId).length;
+    const linkedCount = expenses.filter((e) => e.categoryId === catId).length;
     const message = linkedCount === 0
       ? 'Remove this category?'
       : `Remove this category and delete ${linkedCount} linked expense${linkedCount === 1 ? '' : 's'}? Wallet accounts will be refunded.`;
     if (!window.confirm(message)) return;
     deleteCategory(catId);
-    setCategoriesState(getCategories());
     if (editingCategoryId === catId) handleEditCategoryCancel();
   };
 
-  const categorySummary = categories.map((cat) => {
-    const spent = getExpenses()
-      .filter((exp) => exp.categoryId === cat.id)
-      .reduce((sum, exp) => sum + exp.amount, 0);
-    return { ...cat, spent, remaining: cat.balance - spent };
-  });
+  const categorySummary = getCategoryBudgetSummaries(categories, expenses, displayCurrency);
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
@@ -283,17 +288,17 @@ export default function Categories() {
                   <div className="space-y-3">
                     <div className="flex justify-between items-center">
                       <span className="text-sm text-gray-600 dark:text-gray-400">Budget</span>
-                      <span className="font-semibold text-green-600 dark:text-green-400">{currencyLabel} {toDisplay(cat.balance).toFixed(2)}</span>
+                      <span className="font-semibold text-green-600 dark:text-green-400">{currencyLabel} {cat.budget.toFixed(2)}</span>
                     </div>
                     <div className="flex justify-between items-center">
                       <span className="text-sm text-gray-600 dark:text-gray-400">Spent</span>
-                      <span className="font-semibold text-red-600 dark:text-red-400">{currencyLabel} {toDisplay(cat.spent).toFixed(2)}</span>
+                      <span className="font-semibold text-red-600 dark:text-red-400">{currencyLabel} {cat.spent.toFixed(2)}</span>
                     </div>
                     <div className="pt-2 border-t border-gray-200 dark:border-gray-600">
                       <div className="flex justify-between items-center">
                         <span className="text-sm font-medium text-gray-600 dark:text-gray-400">Remaining</span>
                         <span className={`font-bold ${cat.remaining >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
-                          {currencyLabel} {toDisplay(cat.remaining).toFixed(2)}
+                          {currencyLabel} {cat.remaining.toFixed(2)}
                         </span>
                       </div>
                     </div>
